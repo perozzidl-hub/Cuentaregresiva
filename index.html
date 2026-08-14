@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cuentas Rápidas - Multijugador</title>
+  <title>Cuentas Rápidas - Top Scores</title>
   <style>
-    /* -------- ESTILOS -------- */
+    /* -------- ESTILOS BASE -------- */
     * {
       box-sizing: border-box;
       font-family: 'Segoe UI', Tahoma, sans-serif;
@@ -16,17 +16,18 @@
       margin: 0;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
       padding: 20px;
     }
     .app {
-      max-width: 800px;
+      max-width: 900px;
       width: 100%;
       background: #f0f4fa;
       border-radius: 40px;
       padding: 30px 25px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.6);
       transition: 0.3s;
+      margin: 20px 0;
     }
     h1 {
       text-align: center;
@@ -36,6 +37,34 @@
       margin-bottom: 10px;
       font-size: 2.2rem;
       letter-spacing: 1px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .btn-top {
+      background: #f1c40f;
+      border: none;
+      font-weight: 700;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b38f0c;
+      transition: 0.15s;
+      color: #1a2639;
+    }
+    .btn-top:hover {
+      background: #f7d44a;
+      transform: scale(1.02);
+    }
+    .btn-top:active {
+      transform: translateY(4px);
+      box-shadow: none;
     }
     .config {
       background: #d9e2ec;
@@ -98,7 +127,6 @@
       box-shadow: 0 4px 0 #1a4f6e;
       pointer-events: none;
     }
-    /* panel de juego */
     .game-panel {
       background: white;
       border-radius: 30px;
@@ -298,23 +326,185 @@
       text-align: center;
       margin-top: 15px;
     }
+    .end-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0 10px;
+    }
+    .btn-end {
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: 0.15s;
+      color: white;
+    }
+    .btn-end.play-again {
+      background: #2a7faa;
+      box-shadow: 0 5px 0 #1a4f6e;
+    }
+    .btn-end.play-again:hover {
+      background: #3a9fca;
+    }
+    .btn-end.play-again:active {
+      transform: translateY(5px);
+      box-shadow: none;
+    }
+    .btn-end.top-scores {
+      background: #8e44ad;
+      box-shadow: 0 5px 0 #6c3483;
+    }
+    .btn-end.top-scores:hover {
+      background: #a569bd;
+    }
+    .btn-end.top-scores:active {
+      transform: translateY(5px);
+      box-shadow: none;
+    }
     footer {
       text-align: center;
       margin-top: 20px;
       font-size: 0.8rem;
       color: #6d7f94;
     }
+
+    /* ---------- TOP SCORES MODAL ---------- */
+    .top-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .top-modal.open {
+      display: flex;
+    }
+    .top-content {
+      background: #f0f4fa;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 40px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+      overflow-y: auto;
+    }
+    .top-content h2 {
+      text-align: center;
+      color: #1a2639;
+      margin-top: 0;
+      font-size: 2rem;
+    }
+    .top-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px 25px;
+      justify-content: center;
+      background: #d9e2ec;
+      padding: 15px 20px;
+      border-radius: 30px;
+      margin-bottom: 20px;
+    }
+    .top-filters label {
+      font-weight: 600;
+      color: #1a2639;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-filters select {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: none;
+      background: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .top-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .top-table th {
+      background: #1a2639;
+      color: white;
+      padding: 12px 10px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .top-table td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #e6edf5;
+    }
+    .top-table tr:last-child td {
+      border-bottom: none;
+    }
+    .top-table .pos {
+      font-weight: 700;
+      color: #2a7faa;
+    }
+    .top-table .pos.gold { color: #f1c40f; }
+    .top-table .pos.silver { color: #bdc3c7; }
+    .top-table .pos.bronze { color: #e67e22; }
+    .btn-close-top {
+      display: block;
+      margin: 20px auto 0;
+      padding: 10px 40px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: #c0392b;
+      border: none;
+      border-radius: 60px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #78281f;
+      transition: 0.15s;
+    }
+    .btn-close-top:hover {
+      background: #e74c3c;
+    }
+    .btn-close-top:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+    .empty-top {
+      text-align: center;
+      padding: 30px;
+      font-size: 1.2rem;
+      color: #6d7f94;
+    }
+
     @media (max-width: 600px) {
       .app { padding: 20px 15px; }
       .question-text { font-size: 2.8rem; }
       .timer { font-size: 2.8rem; min-width: 100px; }
       .input-row input { width: 130px; font-size: 1.5rem; }
+      .top-content { padding: 20px; }
     }
   </style>
 </head>
 <body>
   <div class="app" id="app">
-    <h1>🧮 Cuentas Rápidas</h1>
+    <div class="top-bar">
+      <h1>🧮 Cuentas Rápidas</h1>
+      <button class="btn-top" id="btnShowTop">🏆 Ver Top</button>
+    </div>
 
     <!-- CONFIGURACIÓN -->
     <div class="config" id="configPanel">
@@ -366,12 +556,31 @@
     <footer>Juego local · 10 rondas · Estrategia y velocidad</footer>
   </div>
 
+  <!-- MODAL TOP SCORES -->
+  <div class="top-modal" id="topModal">
+    <div class="top-content">
+      <h2>🏆 Top Scores</h2>
+      <div class="top-filters">
+        <label>👥 Jugadores:
+          <select id="filterPlayers"><option value="all">Todos</option></select>
+        </label>
+        <label>⏱️ Tiempo:
+          <select id="filterTime"><option value="all">Todos</option></select>
+        </label>
+        <label>📝 Cuentas:
+          <select id="filterQuestions"><option value="all">Todos</option></select>
+        </label>
+      </div>
+      <div id="topTableContainer"></div>
+      <button class="btn-close-top" id="btnCloseTop">Cerrar</button>
+    </div>
+  </div>
+
   <script>
-    // -------------------- LÓGICA DEL JUEGO --------------------
     (function(){
       'use strict';
 
-      // ----- Elementos DOM -----
+      // ----- ELEMENTOS DOM -----
       const configPanel = document.getElementById('configPanel');
       const numPlayersInput = document.getElementById('numPlayers');
       const turnTimeInput = document.getElementById('turnTime');
@@ -389,32 +598,51 @@
       const msgBox = document.getElementById('msgBox');
       const btnNext = document.getElementById('btnNext');
       const winnerContainer = document.getElementById('winnerContainer');
+      const btnShowTop = document.getElementById('btnShowTop');
+      const topModal = document.getElementById('topModal');
+      const btnCloseTop = document.getElementById('btnCloseTop');
+      const filterPlayers = document.getElementById('filterPlayers');
+      const filterTime = document.getElementById('filterTime');
+      const filterQuestions = document.getElementById('filterQuestions');
+      const topTableContainer = document.getElementById('topTableContainer');
 
-      // ----- Estado del juego -----
+      // ----- ESTADO DEL JUEGO -----
       const state = {
-        players: [],           // [{name, score}]
+        players: [],
         numPlayers: 2,
-        turnTime: 30,          // segundos
+        turnTime: 30,
         numQuestions: 5,
         totalRounds: 10,
         currentRound: 0,
         currentPlayerIndex: 0,
-        // Por turno:
-        questions: [],         // lista de objetos {text, answer, attempts} (attempts: 0=no intentado, 1=primer fallo, 2=ya reintento fallado)
+        questions: [],
         currentQuestionIndex: 0,
-        pendingReintents: [],  // índices de preguntas que fallaron en primer intento
         timer: null,
         timeLeft: 0,
         turnActive: false,
-        waitingForNext: false, // true cuando el turno terminó y esperamos clic en Siguiente
+        waitingForNext: false,
         gameOver: false,
-        // Para controlar que no se envíe múltiple
         processing: false,
+        // para saber si la partida ya terminó y se guardó
+        saved: false,
       };
 
-      // ----- Funciones auxiliares -----
+      // ----- FUNCIONES DE ALMACENAMIENTO -----
+      function getHistorial() {
+        try {
+          const data = localStorage.getItem('cuentasRapidasHistorial');
+          return data ? JSON.parse(data) : [];
+        } catch { return []; }
+      }
+
+      function saveHistorial(partida) {
+        const historial = getHistorial();
+        historial.push(partida);
+        localStorage.setItem('cuentasRapidasHistorial', JSON.stringify(historial));
+      }
+
+      // ----- AUXILIARES -----
       function generarCuenta() {
-        // Genera suma, resta, multiplicación o división exacta con resultados entre 1 y 100
         const tipos = ['+', '-', '*', '/'];
         const tipo = tipos[Math.floor(Math.random() * tipos.length)];
         let a, b, result, text;
@@ -441,7 +669,6 @@
               }
               break;
             case '*':
-              // evitar números muy grandes, limitar a y b a 20
               a = Math.floor(Math.random() * 15) + 1;
               b = Math.floor(Math.random() * 15) + 1;
               result = a * b;
@@ -461,7 +688,6 @@
               break;
           }
         }
-        // fallback
         return { text: '1 + 1', answer: 2 };
       }
 
@@ -472,7 +698,7 @@
           qs.push({
             text: q.text,
             answer: q.answer,
-            attempts: 0,      // 0 = no intentado, 1 = falló primer intento, 2 = ya reintento fallado o resuelto
+            attempts: 0,
             resolved: false,
           });
         }
@@ -483,7 +709,7 @@
         return `Jugador ${index + 1}`;
       }
 
-      // ----- Renderizado de scores -----
+      // ----- RENDER -----
       function renderScores(activeIndex = -1) {
         scoresContainer.innerHTML = '';
         state.players.forEach((p, i) => {
@@ -494,7 +720,6 @@
         });
       }
 
-      // ----- Actualizar UI de pregunta -----
       function updateQuestionUI() {
         const qs = state.questions;
         const idx = state.currentQuestionIndex;
@@ -506,26 +731,18 @@
           return;
         }
         const q = qs[idx];
-        let label = '';
-        if (q.resolved) {
-          // No debería ocurrir
-          questionText.textContent = '✔ Resuelta';
-          attemptLabel.textContent = 'Listo';
+        if (q.resolved || q.attempts >= 2) {
+          questionText.textContent = '—';
+          attemptLabel.textContent = '❌ Descartada';
           answerInput.disabled = true;
           btnSubmit.disabled = true;
           return;
         }
+        let label = '';
         if (q.attempts === 0) {
           label = '🔵 Intento 1 · +100 / 0';
         } else if (q.attempts === 1) {
           label = '🟡 Reintento · +50 / -50';
-        } else {
-          // attempts 2 (ya falló reintento o resuelto)
-          label = '❌ Descartada';
-          questionText.textContent = '—';
-          answerInput.disabled = true;
-          btnSubmit.disabled = true;
-          return;
         }
         attemptLabel.textContent = label;
         questionText.textContent = q.text + ' = ?';
@@ -535,19 +752,15 @@
         answerInput.focus();
       }
 
-      // ----- Mostrar mensaje -----
       function setMsg(msg, isGood = true) {
         msgBox.textContent = msg;
         msgBox.style.color = isGood ? '#1a2639' : '#c0392b';
       }
 
-      // ----- Avanzar a la siguiente pregunta (o reintento) -----
       function advanceQuestion() {
         if (!state.turnActive || state.waitingForNext) return;
-        // Buscar siguiente pregunta no resuelta
         const qs = state.questions;
         let nextIdx = -1;
-        // Primero buscar entre no intentadas (attempts===0) desde currentQuestionIndex+1
         for (let i = state.currentQuestionIndex + 1; i < qs.length; i++) {
           if (!qs[i].resolved && qs[i].attempts === 0) {
             nextIdx = i;
@@ -555,7 +768,6 @@
           }
         }
         if (nextIdx === -1) {
-          // Buscar reintentos (attempts===1)
           for (let i = 0; i < qs.length; i++) {
             if (!qs[i].resolved && qs[i].attempts === 1) {
               nextIdx = i;
@@ -564,7 +776,6 @@
           }
         }
         if (nextIdx === -1) {
-          // No hay más preguntas -> terminar turno
           endTurn();
           return;
         }
@@ -572,7 +783,7 @@
         updateQuestionUI();
       }
 
-      // ----- Procesar respuesta -----
+      // ----- MANEJO DE RESPUESTA -----
       function handleSubmit() {
         if (!state.turnActive || state.waitingForNext || state.processing) return;
         const qs = state.questions;
@@ -580,7 +791,6 @@
         if (!qs || idx >= qs.length) return;
         const q = qs[idx];
         if (q.resolved || q.attempts >= 2) {
-          // avanzar
           advanceQuestion();
           return;
         }
@@ -602,20 +812,17 @@
         let isGood = true;
 
         if (q.attempts === 0) {
-          // Primer intento
           if (correct) {
             state.players[state.currentPlayerIndex].score += 100;
             q.resolved = true;
             msg = '✅ +100 puntos';
             isGood = true;
           } else {
-            // falla: 0 pts, pasa a reintento
-            q.attempts = 1; // ahora es reintento
+            q.attempts = 1;
             msg = '❌ 0 puntos. Pasa a reintento.';
             isGood = false;
           }
         } else if (q.attempts === 1) {
-          // Reintento
           if (correct) {
             state.players[state.currentPlayerIndex].score += 50;
             q.resolved = true;
@@ -623,8 +830,8 @@
             isGood = true;
           } else {
             state.players[state.currentPlayerIndex].score -= 50;
-            q.attempts = 2; // descartada
-            q.resolved = true; // ya no se muestra
+            q.attempts = 2;
+            q.resolved = true;
             msg = '❌ -50 puntos';
             isGood = false;
           }
@@ -632,32 +839,27 @@
         setMsg(msg, isGood);
         renderScores(state.currentPlayerIndex);
 
-        // Deshabilitar input momentáneamente
         answerInput.disabled = true;
         btnSubmit.disabled = true;
 
-        // Avanzar después de un pequeño delay para que vea el mensaje
         setTimeout(() => {
           state.processing = false;
           if (!state.turnActive || state.waitingForNext) return;
-          // Si la pregunta se resolvió o descartó, avanzar
           if (q.resolved) {
             advanceQuestion();
           } else {
-            // (no debería pasar, pero si no se resolvió, actualizar UI)
             updateQuestionUI();
           }
         }, 500);
       }
 
-      // ----- Iniciar turno de un jugador -----
+      // ----- TURNOS -----
       function startTurn() {
         const pIdx = state.currentPlayerIndex;
         const player = state.players[pIdx];
         turnDisplay.textContent = `⚡ Turno: ${player.name}`;
         renderScores(pIdx);
         setMsg(`¡Turno de ${player.name}!`, true);
-        // Generar preguntas
         state.questions = generarPreguntas(state.numQuestions);
         state.currentQuestionIndex = 0;
         state.timeLeft = state.turnTime;
@@ -668,7 +870,6 @@
         answerInput.disabled = false;
         btnSubmit.disabled = false;
         updateQuestionUI();
-        // Iniciar temporizador
         if (state.timer) clearInterval(state.timer);
         state.timer = setInterval(() => {
           state.timeLeft--;
@@ -677,16 +878,12 @@
             clearInterval(state.timer);
             state.timer = null;
             timerDisplay.textContent = '0';
-            // Terminar turno
             endTurn();
           }
         }, 1000);
-
-        // Enfoque al input
         answerInput.focus();
       }
 
-      // ----- Terminar turno (por tiempo o por completar) -----
       function endTurn() {
         if (!state.turnActive) return;
         state.turnActive = false;
@@ -697,7 +894,6 @@
         state.waitingForNext = true;
         answerInput.disabled = true;
         btnSubmit.disabled = true;
-        // Mostrar resumen de cuentas no respondidas
         const qs = state.questions;
         const pendientes = qs.filter(q => !q.resolved);
         if (pendientes.length > 0) {
@@ -705,35 +901,36 @@
         } else {
           setMsg(`✅ ¡Turno completado!`, true);
         }
-        // Habilitar botón siguiente
         btnNext.disabled = false;
-        // Si es el último jugador de la ronda, el botón "Siguiente" avanzará de ronda
       }
 
-      // ----- Siguiente (turno o ronda) -----
+      // ----- SIGUIENTE (TURNO / RONDA) -----
       function nextTurn() {
         if (!state.waitingForNext) return;
         state.waitingForNext = false;
         btnNext.disabled = true;
 
-        // Avanzar al siguiente jugador
+        if (state.currentRound === 0 && state.currentPlayerIndex === 0 && !state.turnActive) {
+          state.currentRound = 1;
+          roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
+          startTurn();
+          return;
+        }
+
         state.currentPlayerIndex++;
         if (state.currentPlayerIndex >= state.players.length) {
-          // Fin de ronda
           state.currentRound++;
           state.currentPlayerIndex = 0;
           roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
           if (state.currentRound > state.totalRounds) {
-            // Juego terminado
             gameOver();
             return;
           }
         }
-        // Iniciar turno del siguiente
         startTurn();
       }
 
-      // ----- Game Over -----
+      // ----- GAME OVER -----
       function gameOver() {
         state.gameOver = true;
         state.turnActive = false;
@@ -749,10 +946,27 @@
         btnNext.disabled = true;
         turnDisplay.textContent = '🏆';
         setMsg('¡Juego terminado!', true);
+
+        // Guardar partida en historial (solo una vez)
+        if (!state.saved) {
+          state.saved = true;
+          const resultados = state.players.map(p => ({ nombre: p.name, puntaje: p.score }));
+          const partida = {
+            fecha: new Date().toLocaleString(),
+            config: {
+              jugadores: state.numPlayers,
+              tiempo: state.turnTime,
+              cuentas: state.numQuestions,
+            },
+            resultados: resultados
+          };
+          saveHistorial(partida);
+        }
+
         // Encontrar ganador
         let maxScore = -Infinity;
         let winners = [];
-        state.players.forEach((p, i) => {
+        state.players.forEach((p) => {
           if (p.score > maxScore) {
             maxScore = p.score;
             winners = [p.name];
@@ -766,13 +980,56 @@
         } else {
           winMsg = `🏆 Empate entre ${winners.join(' y ')} con ${maxScore} puntos.`;
         }
-        winnerContainer.innerHTML = `<div class="winner-box">${winMsg}</div>`;
+        winnerContainer.innerHTML = `
+          <div class="winner-box">${winMsg}</div>
+          <div class="end-actions">
+            <button class="btn-end play-again" id="btnPlayAgain">🔄 Jugar de nuevo</button>
+            <button class="btn-end top-scores" id="btnShowTopEnd">🏆 Ver Top</button>
+          </div>
+        `;
         renderScores(-1);
+
+        // Eventos de los botones de fin
+        document.getElementById('btnPlayAgain').addEventListener('click', resetToConfig);
+        document.getElementById('btnShowTopEnd').addEventListener('click', () => {
+          openTopModal();
+        });
       }
 
-      // ----- Inicializar juego (desde configuración) -----
+      // ----- REINICIAR A CONFIGURACIÓN -----
+      function resetToConfig() {
+        // Limpiar estado
+        if (state.timer) clearInterval(state.timer);
+        state.gameOver = false;
+        state.turnActive = false;
+        state.waitingForNext = false;
+        state.saved = false;
+        state.players = [];
+        state.questions = [];
+        state.currentRound = 0;
+        state.currentPlayerIndex = 0;
+        winnerContainer.innerHTML = '';
+        btnNext.disabled = true;
+        timerDisplay.textContent = '--';
+        questionText.textContent = '❓';
+        attemptLabel.textContent = '—';
+        answerInput.disabled = true;
+        btnSubmit.disabled = true;
+        turnDisplay.textContent = '⚡ Esperando...';
+        roundDisplay.textContent = 'Ronda 0 / 10';
+        setMsg('Configura y presiona Iniciar', true);
+        renderScores(-1);
+        // Habilitar configuración
+        numPlayersInput.disabled = false;
+        turnTimeInput.disabled = false;
+        numQuestionsInput.disabled = false;
+        btnStart.disabled = false;
+        // Ocultar botones de fin si los hubiera
+        // (ya se limpió winnerContainer)
+      }
+
+      // ----- INICIAR JUEGO DESDE CONFIG -----
       function initGame() {
-        // Leer config
         let numP = parseInt(numPlayersInput.value, 10) || 2;
         if (numP < 2) numP = 2;
         if (numP > 6) numP = 6;
@@ -787,26 +1044,21 @@
         state.turnTime = tTime;
         state.numQuestions = numQ;
 
-        // Resetear estado
-        if (state.timer) {
-          clearInterval(state.timer);
-          state.timer = null;
-        }
+        if (state.timer) clearInterval(state.timer);
         state.currentRound = 0;
         state.currentPlayerIndex = 0;
         state.gameOver = false;
         state.turnActive = false;
         state.waitingForNext = false;
+        state.saved = false;
         state.questions = [];
         state.currentQuestionIndex = 0;
 
-        // Crear jugadores
         state.players = [];
         for (let i = 0; i < state.numPlayers; i++) {
           state.players.push({ name: getPlayerName(i), score: 0 });
         }
 
-        // UI
         winnerContainer.innerHTML = '';
         roundDisplay.textContent = `Ronda 0 / ${state.totalRounds}`;
         turnDisplay.textContent = '⚡ Preparando...';
@@ -815,76 +1067,125 @@
         attemptLabel.textContent = '—';
         answerInput.disabled = true;
         btnSubmit.disabled = true;
-        btnNext.disabled = true;
+        btnNext.disabled = false;
         renderScores(-1);
-        setMsg('🎮 ¡Juego iniciado! Presiona "Siguiente" para empezar.', true);
+        setMsg('Presiona "Siguiente" para comenzar la Ronda 1', true);
 
-        // Deshabilitar botón de inicio y configuración durante juego
         btnStart.disabled = true;
         numPlayersInput.disabled = true;
         turnTimeInput.disabled = true;
         numQuestionsInput.disabled = true;
 
-        // El primer turno lo inicia el botón "Siguiente" (ya que no hay turno activo)
-        // Pero podemos iniciar directamente el primer turno
-        // Vamos a poner el estado waitingForNext a true para que el botón Siguiente inicie
         state.waitingForNext = true;
-        btnNext.disabled = false;
-        setMsg('Presiona "Siguiente" para comenzar la Ronda 1', true);
-        // Al hacer clic en Siguiente se iniciará el primer turno
-        // Pero necesitamos que la ronda sea 1
-        state.currentRound = 0; // nextTurn incrementará a 1
-        state.currentPlayerIndex = 0;
-        // Siguiente hará startTurn
-        // Pero startTurn espera que currentRound ya sea 1, lo ajustamos
-        // En nextTurn haremos currentRound++ antes de startTurn
-        // Pero mejor: forzamos que al hacer click en Siguiente, se llame a nextTurn y ahí arranca.
-        // Pero nextTurn incrementa jugador y luego ronda, etc. Si currentRound=0, al llegar al final de jugadores incrementará a 1.
-        // Para que arranque directo, podemos hacer que nextTurn arranque el turno sin incrementar ronda si es el primero.
-        // Vamos a modificar nextTurn para que maneje el inicio
-        // (Lo haré en la función)
+        // El botón Siguiente ahora iniciará el primer turno
+        // Aseguramos que currentRound=0 para que nextTurn lo suba a 1
       }
 
-      // Modificamos nextTurn para que si es el primer turno, inicie sin incrementar ronda.
-      const originalNextTurn = nextTurn;
-      nextTurn = function() {
-        if (!state.waitingForNext) return;
-        state.waitingForNext = false;
-        btnNext.disabled = true;
+      // ----- TOP SCORES (MODAL Y FILTROS) -----
+      function openTopModal() {
+        populateFilterOptions();
+        renderTopTable();
+        topModal.classList.add('open');
+      }
 
-        // Si es el primer turno (currentRound=0 y currentPlayerIndex=0 y no hay turno activo)
-        if (state.currentRound === 0 && state.currentPlayerIndex === 0 && !state.turnActive) {
-          // Iniciamos ronda 1
-          state.currentRound = 1;
-          roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
-          startTurn();
-          return;
+      function closeTopModal() {
+        topModal.classList.remove('open');
+      }
+
+      function populateFilterOptions() {
+        const historial = getHistorial();
+        // Jugadores
+        const playersSet = new Set();
+        const timeSet = new Set();
+        const questionsSet = new Set();
+        historial.forEach(p => {
+          playersSet.add(p.config.jugadores);
+          timeSet.add(p.config.tiempo);
+          questionsSet.add(p.config.cuentas);
+        });
+        // Llenar selects
+        fillSelect(filterPlayers, playersSet);
+        fillSelect(filterTime, timeSet);
+        fillSelect(filterQuestions, questionsSet);
+      }
+
+      function fillSelect(select, set) {
+        const currentVal = select.value;
+        select.innerHTML = '<option value="all">Todos</option>';
+        const sorted = Array.from(set).sort((a,b) => a-b);
+        sorted.forEach(val => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = val;
+          select.appendChild(opt);
+        });
+        if (currentVal && set.has(Number(currentVal))) {
+          select.value = currentVal;
+        } else {
+          select.value = 'all';
         }
+      }
 
-        // Avanzar al siguiente jugador
-        state.currentPlayerIndex++;
-        if (state.currentPlayerIndex >= state.players.length) {
-          // Fin de ronda
-          state.currentRound++;
-          state.currentPlayerIndex = 0;
-          roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
-          if (state.currentRound > state.totalRounds) {
-            gameOver();
-            return;
-          }
+      function renderTopTable() {
+        const historial = getHistorial();
+        const filterJ = filterPlayers.value;
+        const filterT = filterTime.value;
+        const filterQ = filterQuestions.value;
+
+        // Filtrar partidas
+        let filtered = historial.filter(partida => {
+          if (filterJ !== 'all' && partida.config.jugadores !== Number(filterJ)) return false;
+          if (filterT !== 'all' && partida.config.tiempo !== Number(filterT)) return false;
+          if (filterQ !== 'all' && partida.config.cuentas !== Number(filterQ)) return false;
+          return true;
+        });
+
+        // Extraer todos los resultados individuales con su contexto
+        let allResults = [];
+        filtered.forEach(partida => {
+          partida.resultados.forEach(res => {
+            allResults.push({
+              nombre: res.nombre,
+              puntaje: res.puntaje,
+              fecha: partida.fecha,
+              config: partida.config,
+            });
+          });
+        });
+
+        // Ordenar por puntaje descendente
+        allResults.sort((a, b) => b.puntaje - a.puntaje);
+
+        // Renderizar tabla
+        let html = '';
+        if (allResults.length === 0) {
+          html = `<div class="empty-top">No hay partidas guardadas con estos filtros.</div>`;
+        } else {
+          html = `<table class="top-table">
+            <thead><tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>Puntaje</th>
+              <th>Config</th>
+              <th>Fecha</th>
+            </tr></thead><tbody>`;
+          allResults.forEach((item, index) => {
+            const posClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : '';
+            const configStr = `${item.config.jugadores}J · ${item.config.tiempo}s · ${item.config.cuentas}cuentas`;
+            html += `<tr>
+              <td class="pos ${posClass}">${index + 1}</td>
+              <td>${item.nombre}</td>
+              <td><strong>${item.puntaje}</strong></td>
+              <td>${configStr}</td>
+              <td>${item.fecha}</td>
+            </tr>`;
+          });
+          html += `</tbody></table>`;
         }
-        startTurn();
-      };
+        topTableContainer.innerHTML = html;
+      }
 
-      // Reemplazar también startTurn para que actualice roundDisplay (ya lo hace)
-      const originalStartTurn = startTurn;
-      startTurn = function() {
-        // Asegurar que roundDisplay esté actualizado
-        roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
-        originalStartTurn();
-      };
-
-      // ----- Event Listeners -----
+      // ----- EVENTOS -----
       btnStart.addEventListener('click', initGame);
 
       btnSubmit.addEventListener('click', handleSubmit);
@@ -900,12 +1201,19 @@
 
       btnNext.addEventListener('click', nextTurn);
 
-      // Reset de configuración si se quiere reiniciar (no implementado, pero se puede recargar)
-      // Permitir reinicio del juego (deshabilitar botón start no se vuelve a habilitar)
-      // Podemos agregar un botón oculto o recargar la página. Por simplicidad: recargar.
+      btnShowTop.addEventListener('click', openTopModal);
+      btnCloseTop.addEventListener('click', closeTopModal);
+      // Cerrar modal al hacer clic fuera del contenido
+      topModal.addEventListener('click', (e) => {
+        if (e.target === topModal) closeTopModal();
+      });
 
-      // Si el usuario quiere cambiar config, debe recargar la página.
-      // Mostrar mensaje de recarga.
+      // Filtros cambian la tabla
+      filterPlayers.addEventListener('change', renderTopTable);
+      filterTime.addEventListener('change', renderTopTable);
+      filterQuestions.addEventListener('change', renderTopTable);
+
+      // Inicializar estado
       window.addEventListener('load', () => {
         setMsg('Configura y presiona Iniciar', true);
         renderScores(-1);
@@ -917,11 +1225,12 @@
         btnNext.disabled = true;
         roundDisplay.textContent = 'Ronda 0 / 10';
         turnDisplay.textContent = '⚡ Esperando...';
-        // Asegurar que los inputs de config no estén deshabilitados
         numPlayersInput.disabled = false;
         turnTimeInput.disabled = false;
         numQuestionsInput.disabled = false;
         btnStart.disabled = false;
+        // Precargar opciones de filtros (vacías)
+        populateFilterOptions();
       });
 
     })();
