@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuentas Rápidas - Multijugador</title>
+  <style>
+    /* -------- ESTILOS -------- */
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #1a2639, #2a3b4c);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      max-width: 800px;
+      width: 100%;
+      background: #f0f4fa;
+      border-radius: 40px;
+      padding: 30px 25px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      transition: 0.3s;
+    }
+    h1 {
+      text-align: center;
+      font-weight: 700;
+      color: #1a2639;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+    }
+    .config {
+      background: #d9e2ec;
+      padding: 15px 20px;
+      border-radius: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px 30px;
+      margin-bottom: 20px;
+    }
+    .config-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #1a2639;
+    }
+    .config-item label {
+      font-size: 0.9rem;
+    }
+    .config-item input {
+      width: 60px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: none;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      background: white;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .config-item input:focus {
+      outline: 2px solid #2a7faa;
+    }
+    .btn-start {
+      background: #2a7faa;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 8px 25px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 0 #1a4f6e;
+      align-self: center;
+    }
+    .btn-start:hover {
+      background: #3a9fca;
+      transform: scale(1.02);
+    }
+    .btn-start:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+    .btn-start:disabled {
+      opacity: 0.5;
+      transform: none;
+      box-shadow: 0 4px 0 #1a4f6e;
+      pointer-events: none;
+    }
+    /* panel de juego */
+    .game-panel {
+      background: white;
+      border-radius: 30px;
+      padding: 20px 20px 25px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6), 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .top-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #1a2639;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #b0c4d9;
+    }
+    .scores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      justify-content: center;
+      background: #e6edf5;
+      padding: 12px 18px;
+      border-radius: 40px;
+      margin: 12px 0 18px;
+    }
+    .score-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      font-size: 1rem;
+      background: white;
+      padding: 4px 14px 4px 10px;
+      border-radius: 30px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .score-item .name {
+      color: #1a2639;
+    }
+    .score-item .pts {
+      background: #1a2639;
+      color: white;
+      border-radius: 20px;
+      padding: 0 10px;
+      min-width: 35px;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    .score-item.active {
+      outline: 3px solid #f1c40f;
+      outline-offset: 2px;
+    }
+    .timer-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin: 10px 0 15px;
+    }
+    .timer {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: #1a2639;
+      color: #f1c40f;
+      padding: 0 20px;
+      border-radius: 60px;
+      line-height: 1.4;
+      letter-spacing: 3px;
+      min-width: 130px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .turn-info {
+      font-size: 1.2rem;
+      font-weight: 600;
+      background: #d9e2ec;
+      padding: 5px 20px;
+      border-radius: 40px;
+    }
+    .question-box {
+      background: #f8faff;
+      border-radius: 30px;
+      padding: 20px 15px;
+      text-align: center;
+      border: 2px solid #cddbe9;
+    }
+    .question-text {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: #0b1a2b;
+      letter-spacing: 2px;
+      margin: 5px 0 10px;
+    }
+    .attempt-label {
+      font-size: 1rem;
+      font-weight: 600;
+      background: #ffd966;
+      display: inline-block;
+      padding: 2px 20px;
+      border-radius: 30px;
+      color: #1a2639;
+      margin-bottom: 8px;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .input-row input {
+      font-size: 1.8rem;
+      width: 180px;
+      padding: 8px 12px;
+      text-align: center;
+      border: 2px solid #b0c4d9;
+      border-radius: 20px;
+      background: white;
+      font-weight: 600;
+      outline: none;
+    }
+    .input-row input:focus {
+      border-color: #2a7faa;
+      box-shadow: 0 0 0 3px rgba(42, 127, 170, 0.3);
+    }
+    .input-row button {
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 8px 35px;
+      border: none;
+      border-radius: 40px;
+      background: #2a7faa;
+      color: white;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 4px 0 #1a4f6e;
+    }
+    .input-row button:hover {
+      background: #3a9fca;
+    }
+    .input-row button:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+    .input-row button:disabled {
+      opacity: 0.4;
+      transform: none;
+      box-shadow: 0 4px 0 #1a4f6e;
+      pointer-events: none;
+    }
+    .msg-box {
+      margin-top: 14px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      min-height: 2.2rem;
+      color: #1a2639;
+      background: #e6edf5;
+      padding: 8px 12px;
+      border-radius: 40px;
+      text-align: center;
+    }
+    .btn-next {
+      display: block;
+      margin: 18px auto 0;
+      padding: 12px 40px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: #f1c40f;
+      border: none;
+      border-radius: 60px;
+      box-shadow: 0 5px 0 #b38f0c;
+      cursor: pointer;
+      transition: 0.15s;
+      color: #1a2639;
+    }
+    .btn-next:hover {
+      background: #f7d44a;
+    }
+    .btn-next:active {
+      transform: translateY(5px);
+      box-shadow: none;
+    }
+    .btn-next:disabled {
+      opacity: 0.4;
+      transform: none;
+      box-shadow: 0 5px 0 #b38f0c;
+      pointer-events: none;
+    }
+    .winner-box {
+      background: #2ecc71;
+      color: #0b2b1a;
+      padding: 15px;
+      border-radius: 40px;
+      font-size: 1.8rem;
+      font-weight: 800;
+      text-align: center;
+      margin-top: 15px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #6d7f94;
+    }
+    @media (max-width: 600px) {
+      .app { padding: 20px 15px; }
+      .question-text { font-size: 2.8rem; }
+      .timer { font-size: 2.8rem; min-width: 100px; }
+      .input-row input { width: 130px; font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <h1>🧮 Cuentas Rápidas</h1>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="config" id="configPanel">
+      <div class="config-item">
+        <label>👥 Jugadores</label>
+        <input type="number" id="numPlayers" min="2" max="6" value="2">
+      </div>
+      <div class="config-item">
+        <label>⏱️ Segundos/turno</label>
+        <input type="number" id="turnTime" min="10" max="90" value="30">
+      </div>
+      <div class="config-item">
+        <label>📝 Cuentas/turno</label>
+        <input type="number" id="numQuestions" min="3" max="12" value="5">
+      </div>
+      <button class="btn-start" id="btnStart">▶ Iniciar</button>
+    </div>
+
+    <!-- PANEL DE JUEGO -->
+    <div class="game-panel" id="gamePanel">
+      <div class="top-stats">
+        <span id="roundDisplay">Ronda 0 / 10</span>
+        <span class="turn-info" id="turnDisplay">⚡ Esperando...</span>
+      </div>
+
+      <!-- Scores -->
+      <div class="scores" id="scoresContainer"></div>
+
+      <!-- Temporizador -->
+      <div class="timer-area">
+        <span class="timer" id="timerDisplay">--</span>
+      </div>
+
+      <!-- Pregunta -->
+      <div class="question-box" id="questionBox">
+        <div class="attempt-label" id="attemptLabel">Intento 1</div>
+        <div class="question-text" id="questionText">❓</div>
+        <div class="input-row">
+          <input type="number" id="answerInput" placeholder="0" autofocus>
+          <button id="btnSubmit">✔ Enviar</button>
+        </div>
+        <div class="msg-box" id="msgBox">⏳ Configura y presiona Iniciar</div>
+      </div>
+
+      <!-- Botón siguiente (turno/ronda) -->
+      <button class="btn-next" id="btnNext" disabled>Siguiente ➜</button>
+      <div id="winnerContainer"></div>
+    </div>
+    <footer>Juego local · 10 rondas · Estrategia y velocidad</footer>
+  </div>
+
+  <script>
+    // -------------------- LÓGICA DEL JUEGO --------------------
+    (function(){
+      'use strict';
+
+      // ----- Elementos DOM -----
+      const configPanel = document.getElementById('configPanel');
+      const numPlayersInput = document.getElementById('numPlayers');
+      const turnTimeInput = document.getElementById('turnTime');
+      const numQuestionsInput = document.getElementById('numQuestions');
+      const btnStart = document.getElementById('btnStart');
+      const gamePanel = document.getElementById('gamePanel');
+      const roundDisplay = document.getElementById('roundDisplay');
+      const turnDisplay = document.getElementById('turnDisplay');
+      const scoresContainer = document.getElementById('scoresContainer');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const questionText = document.getElementById('questionText');
+      const attemptLabel = document.getElementById('attemptLabel');
+      const answerInput = document.getElementById('answerInput');
+      const btnSubmit = document.getElementById('btnSubmit');
+      const msgBox = document.getElementById('msgBox');
+      const btnNext = document.getElementById('btnNext');
+      const winnerContainer = document.getElementById('winnerContainer');
+
+      // ----- Estado del juego -----
+      const state = {
+        players: [],           // [{name, score}]
+        numPlayers: 2,
+        turnTime: 30,          // segundos
+        numQuestions: 5,
+        totalRounds: 10,
+        currentRound: 0,
+        currentPlayerIndex: 0,
+        // Por turno:
+        questions: [],         // lista de objetos {text, answer, attempts} (attempts: 0=no intentado, 1=primer fallo, 2=ya reintento fallado)
+        currentQuestionIndex: 0,
+        pendingReintents: [],  // índices de preguntas que fallaron en primer intento
+        timer: null,
+        timeLeft: 0,
+        turnActive: false,
+        waitingForNext: false, // true cuando el turno terminó y esperamos clic en Siguiente
+        gameOver: false,
+        // Para controlar que no se envíe múltiple
+        processing: false,
+      };
+
+      // ----- Funciones auxiliares -----
+      function generarCuenta() {
+        // Genera suma, resta, multiplicación o división exacta con resultados entre 1 y 100
+        const tipos = ['+', '-', '*', '/'];
+        const tipo = tipos[Math.floor(Math.random() * tipos.length)];
+        let a, b, result, text;
+        const max = 100;
+        const min = 1;
+        let intentos = 0;
+        while (intentos < 100) {
+          intentos++;
+          a = Math.floor(Math.random() * (max - min + 1)) + min;
+          b = Math.floor(Math.random() * (max - min + 1)) + min;
+          switch (tipo) {
+            case '+':
+              result = a + b;
+              if (result <= max) {
+                text = `${a} + ${b}`;
+                return { text, answer: result };
+              }
+              break;
+            case '-':
+              if (a >= b) {
+                result = a - b;
+                text = `${a} - ${b}`;
+                return { text, answer: result };
+              }
+              break;
+            case '*':
+              // evitar números muy grandes, limitar a y b a 20
+              a = Math.floor(Math.random() * 15) + 1;
+              b = Math.floor(Math.random() * 15) + 1;
+              result = a * b;
+              if (result <= max) {
+                text = `${a} × ${b}`;
+                return { text, answer: result };
+              }
+              break;
+            case '/':
+              b = Math.floor(Math.random() * 20) + 1;
+              result = Math.floor(Math.random() * 20) + 1;
+              a = b * result;
+              if (a <= max && result >= 1) {
+                text = `${a} ÷ ${b}`;
+                return { text, answer: result };
+              }
+              break;
+          }
+        }
+        // fallback
+        return { text: '1 + 1', answer: 2 };
+      }
+
+      function generarPreguntas(n) {
+        const qs = [];
+        for (let i = 0; i < n; i++) {
+          const q = generarCuenta();
+          qs.push({
+            text: q.text,
+            answer: q.answer,
+            attempts: 0,      // 0 = no intentado, 1 = falló primer intento, 2 = ya reintento fallado o resuelto
+            resolved: false,
+          });
+        }
+        return qs;
+      }
+
+      function getPlayerName(index) {
+        return `Jugador ${index + 1}`;
+      }
+
+      // ----- Renderizado de scores -----
+      function renderScores(activeIndex = -1) {
+        scoresContainer.innerHTML = '';
+        state.players.forEach((p, i) => {
+          const div = document.createElement('div');
+          div.className = 'score-item' + (i === activeIndex ? ' active' : '');
+          div.innerHTML = `<span class="name">${p.name}</span><span class="pts">${p.score}</span>`;
+          scoresContainer.appendChild(div);
+        });
+      }
+
+      // ----- Actualizar UI de pregunta -----
+      function updateQuestionUI() {
+        const qs = state.questions;
+        const idx = state.currentQuestionIndex;
+        if (!state.turnActive || state.waitingForNext || !qs || qs.length === 0 || idx >= qs.length) {
+          questionText.textContent = '⏳';
+          attemptLabel.textContent = '—';
+          answerInput.disabled = true;
+          btnSubmit.disabled = true;
+          return;
+        }
+        const q = qs[idx];
+        let label = '';
+        if (q.resolved) {
+          // No debería ocurrir
+          questionText.textContent = '✔ Resuelta';
+          attemptLabel.textContent = 'Listo';
+          answerInput.disabled = true;
+          btnSubmit.disabled = true;
+          return;
+        }
+        if (q.attempts === 0) {
+          label = '🔵 Intento 1 · +100 / 0';
+        } else if (q.attempts === 1) {
+          label = '🟡 Reintento · +50 / -50';
+        } else {
+          // attempts 2 (ya falló reintento o resuelto)
+          label = '❌ Descartada';
+          questionText.textContent = '—';
+          answerInput.disabled = true;
+          btnSubmit.disabled = true;
+          return;
+        }
+        attemptLabel.textContent = label;
+        questionText.textContent = q.text + ' = ?';
+        answerInput.disabled = false;
+        btnSubmit.disabled = false;
+        answerInput.value = '';
+        answerInput.focus();
+      }
+
+      // ----- Mostrar mensaje -----
+      function setMsg(msg, isGood = true) {
+        msgBox.textContent = msg;
+        msgBox.style.color = isGood ? '#1a2639' : '#c0392b';
+      }
+
+      // ----- Avanzar a la siguiente pregunta (o reintento) -----
+      function advanceQuestion() {
+        if (!state.turnActive || state.waitingForNext) return;
+        // Buscar siguiente pregunta no resuelta
+        const qs = state.questions;
+        let nextIdx = -1;
+        // Primero buscar entre no intentadas (attempts===0) desde currentQuestionIndex+1
+        for (let i = state.currentQuestionIndex + 1; i < qs.length; i++) {
+          if (!qs[i].resolved && qs[i].attempts === 0) {
+            nextIdx = i;
+            break;
+          }
+        }
+        if (nextIdx === -1) {
+          // Buscar reintentos (attempts===1)
+          for (let i = 0; i < qs.length; i++) {
+            if (!qs[i].resolved && qs[i].attempts === 1) {
+              nextIdx = i;
+              break;
+            }
+          }
+        }
+        if (nextIdx === -1) {
+          // No hay más preguntas -> terminar turno
+          endTurn();
+          return;
+        }
+        state.currentQuestionIndex = nextIdx;
+        updateQuestionUI();
+      }
+
+      // ----- Procesar respuesta -----
+      function handleSubmit() {
+        if (!state.turnActive || state.waitingForNext || state.processing) return;
+        const qs = state.questions;
+        const idx = state.currentQuestionIndex;
+        if (!qs || idx >= qs.length) return;
+        const q = qs[idx];
+        if (q.resolved || q.attempts >= 2) {
+          // avanzar
+          advanceQuestion();
+          return;
+        }
+
+        const inputVal = answerInput.value.trim();
+        if (inputVal === '') {
+          setMsg('✏️ Escribe un número', false);
+          return;
+        }
+        const userAns = Number(inputVal);
+        if (isNaN(userAns)) {
+          setMsg('❌ Ingresa un número válido', false);
+          return;
+        }
+
+        state.processing = true;
+        const correct = (userAns === q.answer);
+        let msg = '';
+        let isGood = true;
+
+        if (q.attempts === 0) {
+          // Primer intento
+          if (correct) {
+            state.players[state.currentPlayerIndex].score += 100;
+            q.resolved = true;
+            msg = '✅ +100 puntos';
+            isGood = true;
+          } else {
+            // falla: 0 pts, pasa a reintento
+            q.attempts = 1; // ahora es reintento
+            msg = '❌ 0 puntos. Pasa a reintento.';
+            isGood = false;
+          }
+        } else if (q.attempts === 1) {
+          // Reintento
+          if (correct) {
+            state.players[state.currentPlayerIndex].score += 50;
+            q.resolved = true;
+            msg = '✅ +50 puntos (reintento)';
+            isGood = true;
+          } else {
+            state.players[state.currentPlayerIndex].score -= 50;
+            q.attempts = 2; // descartada
+            q.resolved = true; // ya no se muestra
+            msg = '❌ -50 puntos';
+            isGood = false;
+          }
+        }
+        setMsg(msg, isGood);
+        renderScores(state.currentPlayerIndex);
+
+        // Deshabilitar input momentáneamente
+        answerInput.disabled = true;
+        btnSubmit.disabled = true;
+
+        // Avanzar después de un pequeño delay para que vea el mensaje
+        setTimeout(() => {
+          state.processing = false;
+          if (!state.turnActive || state.waitingForNext) return;
+          // Si la pregunta se resolvió o descartó, avanzar
+          if (q.resolved) {
+            advanceQuestion();
+          } else {
+            // (no debería pasar, pero si no se resolvió, actualizar UI)
+            updateQuestionUI();
+          }
+        }, 500);
+      }
+
+      // ----- Iniciar turno de un jugador -----
+      function startTurn() {
+        const pIdx = state.currentPlayerIndex;
+        const player = state.players[pIdx];
+        turnDisplay.textContent = `⚡ Turno: ${player.name}`;
+        renderScores(pIdx);
+        setMsg(`¡Turno de ${player.name}!`, true);
+        // Generar preguntas
+        state.questions = generarPreguntas(state.numQuestions);
+        state.currentQuestionIndex = 0;
+        state.timeLeft = state.turnTime;
+        timerDisplay.textContent = state.timeLeft;
+        state.turnActive = true;
+        state.waitingForNext = false;
+        btnNext.disabled = true;
+        answerInput.disabled = false;
+        btnSubmit.disabled = false;
+        updateQuestionUI();
+        // Iniciar temporizador
+        if (state.timer) clearInterval(state.timer);
+        state.timer = setInterval(() => {
+          state.timeLeft--;
+          timerDisplay.textContent = state.timeLeft;
+          if (state.timeLeft <= 0) {
+            clearInterval(state.timer);
+            state.timer = null;
+            timerDisplay.textContent = '0';
+            // Terminar turno
+            endTurn();
+          }
+        }, 1000);
+
+        // Enfoque al input
+        answerInput.focus();
+      }
+
+      // ----- Terminar turno (por tiempo o por completar) -----
+      function endTurn() {
+        if (!state.turnActive) return;
+        state.turnActive = false;
+        if (state.timer) {
+          clearInterval(state.timer);
+          state.timer = null;
+        }
+        state.waitingForNext = true;
+        answerInput.disabled = true;
+        btnSubmit.disabled = true;
+        // Mostrar resumen de cuentas no respondidas
+        const qs = state.questions;
+        const pendientes = qs.filter(q => !q.resolved);
+        if (pendientes.length > 0) {
+          setMsg(`⏰ Turno finalizado. Quedaron ${pendientes.length} cuentas sin resolver.`, false);
+        } else {
+          setMsg(`✅ ¡Turno completado!`, true);
+        }
+        // Habilitar botón siguiente
+        btnNext.disabled = false;
+        // Si es el último jugador de la ronda, el botón "Siguiente" avanzará de ronda
+      }
+
+      // ----- Siguiente (turno o ronda) -----
+      function nextTurn() {
+        if (!state.waitingForNext) return;
+        state.waitingForNext = false;
+        btnNext.disabled = true;
+
+        // Avanzar al siguiente jugador
+        state.currentPlayerIndex++;
+        if (state.currentPlayerIndex >= state.players.length) {
+          // Fin de ronda
+          state.currentRound++;
+          state.currentPlayerIndex = 0;
+          roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
+          if (state.currentRound > state.totalRounds) {
+            // Juego terminado
+            gameOver();
+            return;
+          }
+        }
+        // Iniciar turno del siguiente
+        startTurn();
+      }
+
+      // ----- Game Over -----
+      function gameOver() {
+        state.gameOver = true;
+        state.turnActive = false;
+        if (state.timer) {
+          clearInterval(state.timer);
+          state.timer = null;
+        }
+        timerDisplay.textContent = '🏁';
+        questionText.textContent = '🎉';
+        attemptLabel.textContent = 'Fin del juego';
+        answerInput.disabled = true;
+        btnSubmit.disabled = true;
+        btnNext.disabled = true;
+        turnDisplay.textContent = '🏆';
+        setMsg('¡Juego terminado!', true);
+        // Encontrar ganador
+        let maxScore = -Infinity;
+        let winners = [];
+        state.players.forEach((p, i) => {
+          if (p.score > maxScore) {
+            maxScore = p.score;
+            winners = [p.name];
+          } else if (p.score === maxScore) {
+            winners.push(p.name);
+          }
+        });
+        let winMsg = '';
+        if (winners.length === 1) {
+          winMsg = `🏆 ¡${winners[0]} GANA con ${maxScore} puntos!`;
+        } else {
+          winMsg = `🏆 Empate entre ${winners.join(' y ')} con ${maxScore} puntos.`;
+        }
+        winnerContainer.innerHTML = `<div class="winner-box">${winMsg}</div>`;
+        renderScores(-1);
+      }
+
+      // ----- Inicializar juego (desde configuración) -----
+      function initGame() {
+        // Leer config
+        let numP = parseInt(numPlayersInput.value, 10) || 2;
+        if (numP < 2) numP = 2;
+        if (numP > 6) numP = 6;
+        let tTime = parseInt(turnTimeInput.value, 10) || 30;
+        if (tTime < 10) tTime = 10;
+        if (tTime > 90) tTime = 90;
+        let numQ = parseInt(numQuestionsInput.value, 10) || 5;
+        if (numQ < 3) numQ = 3;
+        if (numQ > 12) numQ = 12;
+
+        state.numPlayers = numP;
+        state.turnTime = tTime;
+        state.numQuestions = numQ;
+
+        // Resetear estado
+        if (state.timer) {
+          clearInterval(state.timer);
+          state.timer = null;
+        }
+        state.currentRound = 0;
+        state.currentPlayerIndex = 0;
+        state.gameOver = false;
+        state.turnActive = false;
+        state.waitingForNext = false;
+        state.questions = [];
+        state.currentQuestionIndex = 0;
+
+        // Crear jugadores
+        state.players = [];
+        for (let i = 0; i < state.numPlayers; i++) {
+          state.players.push({ name: getPlayerName(i), score: 0 });
+        }
+
+        // UI
+        winnerContainer.innerHTML = '';
+        roundDisplay.textContent = `Ronda 0 / ${state.totalRounds}`;
+        turnDisplay.textContent = '⚡ Preparando...';
+        timerDisplay.textContent = '--';
+        questionText.textContent = '❓';
+        attemptLabel.textContent = '—';
+        answerInput.disabled = true;
+        btnSubmit.disabled = true;
+        btnNext.disabled = true;
+        renderScores(-1);
+        setMsg('🎮 ¡Juego iniciado! Presiona "Siguiente" para empezar.', true);
+
+        // Deshabilitar botón de inicio y configuración durante juego
+        btnStart.disabled = true;
+        numPlayersInput.disabled = true;
+        turnTimeInput.disabled = true;
+        numQuestionsInput.disabled = true;
+
+        // El primer turno lo inicia el botón "Siguiente" (ya que no hay turno activo)
+        // Pero podemos iniciar directamente el primer turno
+        // Vamos a poner el estado waitingForNext a true para que el botón Siguiente inicie
+        state.waitingForNext = true;
+        btnNext.disabled = false;
+        setMsg('Presiona "Siguiente" para comenzar la Ronda 1', true);
+        // Al hacer clic en Siguiente se iniciará el primer turno
+        // Pero necesitamos que la ronda sea 1
+        state.currentRound = 0; // nextTurn incrementará a 1
+        state.currentPlayerIndex = 0;
+        // Siguiente hará startTurn
+        // Pero startTurn espera que currentRound ya sea 1, lo ajustamos
+        // En nextTurn haremos currentRound++ antes de startTurn
+        // Pero mejor: forzamos que al hacer click en Siguiente, se llame a nextTurn y ahí arranca.
+        // Pero nextTurn incrementa jugador y luego ronda, etc. Si currentRound=0, al llegar al final de jugadores incrementará a 1.
+        // Para que arranque directo, podemos hacer que nextTurn arranque el turno sin incrementar ronda si es el primero.
+        // Vamos a modificar nextTurn para que maneje el inicio
+        // (Lo haré en la función)
+      }
+
+      // Modificamos nextTurn para que si es el primer turno, inicie sin incrementar ronda.
+      const originalNextTurn = nextTurn;
+      nextTurn = function() {
+        if (!state.waitingForNext) return;
+        state.waitingForNext = false;
+        btnNext.disabled = true;
+
+        // Si es el primer turno (currentRound=0 y currentPlayerIndex=0 y no hay turno activo)
+        if (state.currentRound === 0 && state.currentPlayerIndex === 0 && !state.turnActive) {
+          // Iniciamos ronda 1
+          state.currentRound = 1;
+          roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
+          startTurn();
+          return;
+        }
+
+        // Avanzar al siguiente jugador
+        state.currentPlayerIndex++;
+        if (state.currentPlayerIndex >= state.players.length) {
+          // Fin de ronda
+          state.currentRound++;
+          state.currentPlayerIndex = 0;
+          roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
+          if (state.currentRound > state.totalRounds) {
+            gameOver();
+            return;
+          }
+        }
+        startTurn();
+      };
+
+      // Reemplazar también startTurn para que actualice roundDisplay (ya lo hace)
+      const originalStartTurn = startTurn;
+      startTurn = function() {
+        // Asegurar que roundDisplay esté actualizado
+        roundDisplay.textContent = `Ronda ${state.currentRound} / ${state.totalRounds}`;
+        originalStartTurn();
+      };
+
+      // ----- Event Listeners -----
+      btnStart.addEventListener('click', initGame);
+
+      btnSubmit.addEventListener('click', handleSubmit);
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!btnSubmit.disabled) {
+            handleSubmit();
+          }
+        }
+      });
+
+      btnNext.addEventListener('click', nextTurn);
+
+      // Reset de configuración si se quiere reiniciar (no implementado, pero se puede recargar)
+      // Permitir reinicio del juego (deshabilitar botón start no se vuelve a habilitar)
+      // Podemos agregar un botón oculto o recargar la página. Por simplicidad: recargar.
+
+      // Si el usuario quiere cambiar config, debe recargar la página.
+      // Mostrar mensaje de recarga.
+      window.addEventListener('load', () => {
+        setMsg('Configura y presiona Iniciar', true);
+        renderScores(-1);
+        timerDisplay.textContent = '--';
+        questionText.textContent = '❓';
+        attemptLabel.textContent = '—';
+        answerInput.disabled = true;
+        btnSubmit.disabled = true;
+        btnNext.disabled = true;
+        roundDisplay.textContent = 'Ronda 0 / 10';
+        turnDisplay.textContent = '⚡ Esperando...';
+        // Asegurar que los inputs de config no estén deshabilitados
+        numPlayersInput.disabled = false;
+        turnTimeInput.disabled = false;
+        numQuestionsInput.disabled = false;
+        btnStart.disabled = false;
+      });
+
+    })();
+  </script>
+</body>
+</html>
