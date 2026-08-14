@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cuenta Regresiva - Top Scores</title>
+  <title>Cuentas Rápidas - Top Scores</title>
   <style>
     /* -------- ESTILOS BASE -------- */
     * {
@@ -20,7 +20,7 @@
       padding: 20px;
     }
     .app {
-      max-width: 900px;
+      max-width: 950px;
       width: 100%;
       background: #f0f4fa;
       border-radius: 40px;
@@ -127,6 +127,71 @@
       box-shadow: 0 4px 0 #1a4f6e;
       pointer-events: none;
     }
+
+    /* Nombres de jugadores */
+    .names-panel {
+      background: #e6edf5;
+      border-radius: 30px;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px 30px;
+      align-items: center;
+    }
+    .names-panel.open {
+      display: flex;
+    }
+    .name-input-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #1a2639;
+    }
+    .name-input-item label {
+      font-size: 0.95rem;
+    }
+    .name-input-item input {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 2px solid #b0c4d9;
+      background: white;
+      font-weight: 500;
+      font-size: 1rem;
+      width: 130px;
+      transition: 0.2s;
+    }
+    .name-input-item input:focus {
+      border-color: #2a7faa;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(42, 127, 170, 0.3);
+    }
+    .name-input-item input.error {
+      border-color: #c0392b;
+      background: #fde8e8;
+    }
+    .btn-confirm-names {
+      background: #27ae60;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 8px 25px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e8449;
+      transition: 0.15s;
+    }
+    .btn-confirm-names:hover {
+      background: #2ecc71;
+    }
+    .btn-confirm-names:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
     .game-panel {
       background: white;
       border-radius: 30px;
@@ -392,7 +457,7 @@
     }
     .top-content {
       background: #f0f4fa;
-      max-width: 900px;
+      max-width: 950px;
       width: 100%;
       max-height: 90vh;
       border-radius: 40px;
@@ -496,13 +561,14 @@
       .timer { font-size: 2.8rem; min-width: 100px; }
       .input-row input { width: 130px; font-size: 1.5rem; }
       .top-content { padding: 20px; }
+      .name-input-item input { width: 100px; }
     }
   </style>
 </head>
 <body>
   <div class="app" id="app">
     <div class="top-bar">
-      <h1>⏱️ Cuenta Regresiva</h1>
+      <h1>🧮 Cuentas Rápidas</h1>
       <button class="btn-top" id="btnShowTop">🏆 Ver Top</button>
     </div>
 
@@ -520,7 +586,17 @@
         <label>📝 Cuentas/turno</label>
         <input type="number" id="numQuestions" min="3" max="12" value="5">
       </div>
+      <div class="config-item">
+        <label>🔄 Rondas</label>
+        <input type="number" id="numRounds" min="3" max="10" value="10">
+      </div>
       <button class="btn-start" id="btnStart">▶ Iniciar</button>
+    </div>
+
+    <!-- PANEL DE NOMBRES -->
+    <div class="names-panel" id="namesPanel">
+      <div id="namesContainer" style="display:flex; flex-wrap:wrap; gap:12px 25px; justify-content:center;"></div>
+      <button class="btn-confirm-names" id="btnConfirmNames">✓ Confirmar nombres</button>
     </div>
 
     <!-- PANEL DE JUEGO -->
@@ -553,7 +629,7 @@
       <button class="btn-next" id="btnNext" disabled>Siguiente ➜</button>
       <div id="winnerContainer"></div>
     </div>
-    <footer>Juego local · 10 rondas · Estrategia y velocidad</footer>
+    <footer>Juego local · Rondas personalizables · Estrategia y velocidad</footer>
   </div>
 
   <!-- MODAL TOP SCORES -->
@@ -570,6 +646,9 @@
         <label>📝 Cuentas:
           <select id="filterQuestions"><option value="all">Todos</option></select>
         </label>
+        <label>🔄 Rondas:
+          <select id="filterRounds"><option value="all">Todos</option></select>
+        </label>
       </div>
       <div id="topTableContainer"></div>
       <button class="btn-close-top" id="btnCloseTop">Cerrar</button>
@@ -585,6 +664,7 @@
       const numPlayersInput = document.getElementById('numPlayers');
       const turnTimeInput = document.getElementById('turnTime');
       const numQuestionsInput = document.getElementById('numQuestions');
+      const numRoundsInput = document.getElementById('numRounds');
       const btnStart = document.getElementById('btnStart');
       const gamePanel = document.getElementById('gamePanel');
       const roundDisplay = document.getElementById('roundDisplay');
@@ -604,11 +684,17 @@
       const filterPlayers = document.getElementById('filterPlayers');
       const filterTime = document.getElementById('filterTime');
       const filterQuestions = document.getElementById('filterQuestions');
+      const filterRounds = document.getElementById('filterRounds');
       const topTableContainer = document.getElementById('topTableContainer');
+
+      // Panel de nombres
+      const namesPanel = document.getElementById('namesPanel');
+      const namesContainer = document.getElementById('namesContainer');
+      const btnConfirmNames = document.getElementById('btnConfirmNames');
 
       // ----- ESTADO DEL JUEGO -----
       const state = {
-        players: [],
+        players: [],          // [{name, score}]
         numPlayers: 2,
         turnTime: 30,
         numQuestions: 5,
@@ -623,8 +709,8 @@
         waitingForNext: false,
         gameOver: false,
         processing: false,
-        // para saber si la partida ya terminó y se guardó
         saved: false,
+        namesConfirmed: false,
       };
 
       // ----- FUNCIONES DE ALMACENAMIENTO -----
@@ -703,10 +789,6 @@
           });
         }
         return qs;
-      }
-
-      function getPlayerName(index) {
-        return `Jugador ${index + 1}`;
       }
 
       // ----- RENDER -----
@@ -947,7 +1029,6 @@
         turnDisplay.textContent = '🏆';
         setMsg('¡Juego terminado!', true);
 
-        // Guardar partida en historial (solo una vez)
         if (!state.saved) {
           state.saved = true;
           const resultados = state.players.map(p => ({ nombre: p.name, puntaje: p.score }));
@@ -957,13 +1038,13 @@
               jugadores: state.numPlayers,
               tiempo: state.turnTime,
               cuentas: state.numQuestions,
+              rondas: state.totalRounds,
             },
             resultados: resultados
           };
           saveHistorial(partida);
         }
 
-        // Encontrar ganador
         let maxScore = -Infinity;
         let winners = [];
         state.players.forEach((p) => {
@@ -989,7 +1070,6 @@
         `;
         renderScores(-1);
 
-        // Eventos de los botones de fin
         document.getElementById('btnPlayAgain').addEventListener('click', resetToConfig);
         document.getElementById('btnShowTopEnd').addEventListener('click', () => {
           openTopModal();
@@ -998,12 +1078,12 @@
 
       // ----- REINICIAR A CONFIGURACIÓN -----
       function resetToConfig() {
-        // Limpiar estado
         if (state.timer) clearInterval(state.timer);
         state.gameOver = false;
         state.turnActive = false;
         state.waitingForNext = false;
         state.saved = false;
+        state.namesConfirmed = false;
         state.players = [];
         state.questions = [];
         state.currentRound = 0;
@@ -1016,35 +1096,88 @@
         answerInput.disabled = true;
         btnSubmit.disabled = true;
         turnDisplay.textContent = '⚡ Esperando...';
-        roundDisplay.textContent = 'Ronda 0 / 10';
+        roundDisplay.textContent = `Ronda 0 / ${state.totalRounds}`;
         setMsg('Configura y presiona Iniciar', true);
         renderScores(-1);
-        // Habilitar configuración
         numPlayersInput.disabled = false;
         turnTimeInput.disabled = false;
         numQuestionsInput.disabled = false;
+        numRoundsInput.disabled = false;
         btnStart.disabled = false;
-        // Ocultar botones de fin si los hubiera
-        // (ya se limpió winnerContainer)
+        namesPanel.classList.remove('open');
+        namesContainer.innerHTML = '';
       }
 
-      // ----- INICIAR JUEGO DESDE CONFIG -----
-      function initGame() {
+      // ----- PANEL DE NOMBRES -----
+      function showNamesPanel() {
+        // Leer config actual
         let numP = parseInt(numPlayersInput.value, 10) || 2;
         if (numP < 2) numP = 2;
         if (numP > 6) numP = 6;
-        let tTime = parseInt(turnTimeInput.value, 10) || 30;
-        if (tTime < 10) tTime = 10;
-        if (tTime > 90) tTime = 90;
-        let numQ = parseInt(numQuestionsInput.value, 10) || 5;
-        if (numQ < 3) numQ = 3;
-        if (numQ > 12) numQ = 12;
 
-        state.numPlayers = numP;
-        state.turnTime = tTime;
-        state.numQuestions = numQ;
+        namesContainer.innerHTML = '';
+        for (let i = 0; i < numP; i++) {
+          const div = document.createElement('div');
+          div.className = 'name-input-item';
+          div.innerHTML = `
+            <label>👤 Jugador ${i+1}:</label>
+            <input type="text" class="name-input" data-index="${i}" placeholder="Nombre..." maxlength="20" value="Jugador ${i+1}">
+          `;
+          namesContainer.appendChild(div);
+        }
+        namesPanel.classList.add('open');
+        // Enfocar el primer input
+        const firstInput = namesContainer.querySelector('.name-input');
+        if (firstInput) firstInput.focus();
+      }
 
-        if (state.timer) clearInterval(state.timer);
+      function confirmNames() {
+        const inputs = namesContainer.querySelectorAll('.name-input');
+        let valid = true;
+        const names = [];
+        inputs.forEach(inp => {
+          const val = inp.value.trim();
+          if (val === '') {
+            inp.classList.add('error');
+            valid = false;
+          } else {
+            inp.classList.remove('error');
+            names.push(val);
+          }
+        });
+        if (!valid) {
+          setMsg('⚠️ Todos los nombres son obligatorios.', false);
+          return;
+        }
+        // Nombres únicos (opcional, pero recomendable)
+        const uniqueNames = new Set(names);
+        if (uniqueNames.size !== names.length) {
+          setMsg('⚠️ Los nombres deben ser únicos.', false);
+          // Marcar duplicados
+          const countMap = {};
+          names.forEach(n => countMap[n] = (countMap[n] || 0) + 1);
+          inputs.forEach(inp => {
+            const val = inp.value.trim();
+            if (countMap[val] > 1) inp.classList.add('error');
+            else inp.classList.remove('error');
+          });
+          return;
+        }
+
+        // Guardar nombres en estado
+        state.players = names.map(name => ({ name, score: 0 }));
+        state.numPlayers = names.length;
+        state.namesConfirmed = true;
+
+        // Deshabilitar campos de config
+        numPlayersInput.disabled = true;
+        turnTimeInput.disabled = true;
+        numQuestionsInput.disabled = true;
+        numRoundsInput.disabled = true;
+        btnStart.disabled = true;
+        namesPanel.classList.remove('open');
+
+        // Iniciar juego (preparar primera ronda)
         state.currentRound = 0;
         state.currentPlayerIndex = 0;
         state.gameOver = false;
@@ -1053,11 +1186,6 @@
         state.saved = false;
         state.questions = [];
         state.currentQuestionIndex = 0;
-
-        state.players = [];
-        for (let i = 0; i < state.numPlayers; i++) {
-          state.players.push({ name: getPlayerName(i), score: 0 });
-        }
 
         winnerContainer.innerHTML = '';
         roundDisplay.textContent = `Ronda 0 / ${state.totalRounds}`;
@@ -1069,16 +1197,35 @@
         btnSubmit.disabled = true;
         btnNext.disabled = false;
         renderScores(-1);
-        setMsg('Presiona "Siguiente" para comenzar la Ronda 1', true);
-
-        btnStart.disabled = true;
-        numPlayersInput.disabled = true;
-        turnTimeInput.disabled = true;
-        numQuestionsInput.disabled = true;
-
+        setMsg(`✅ Nombres confirmados. Presiona "Siguiente" para comenzar la Ronda 1`, true);
         state.waitingForNext = true;
-        // El botón Siguiente ahora iniciará el primer turno
-        // Aseguramos que currentRound=0 para que nextTurn lo suba a 1
+      }
+
+      // ----- INICIAR (desde el botón Iniciar) -----
+      function initGame() {
+        // Leer configuración
+        let numP = parseInt(numPlayersInput.value, 10) || 2;
+        if (numP < 2) numP = 2;
+        if (numP > 6) numP = 6;
+        let tTime = parseInt(turnTimeInput.value, 10) || 30;
+        if (tTime < 10) tTime = 10;
+        if (tTime > 90) tTime = 90;
+        let numQ = parseInt(numQuestionsInput.value, 10) || 5;
+        if (numQ < 3) numQ = 3;
+        if (numQ > 12) numQ = 12;
+        let numR = parseInt(numRoundsInput.value, 10) || 10;
+        if (numR < 3) numR = 3;
+        if (numR > 10) numR = 10;
+
+        state.numPlayers = numP;
+        state.turnTime = tTime;
+        state.numQuestions = numQ;
+        state.totalRounds = numR;
+        state.namesConfirmed = false;
+
+        // Mostrar panel de nombres
+        showNamesPanel();
+        setMsg('✏️ Ingresa los nombres de los jugadores', true);
       }
 
       // ----- TOP SCORES (MODAL Y FILTROS) -----
@@ -1094,19 +1241,20 @@
 
       function populateFilterOptions() {
         const historial = getHistorial();
-        // Jugadores
         const playersSet = new Set();
         const timeSet = new Set();
         const questionsSet = new Set();
+        const roundsSet = new Set();
         historial.forEach(p => {
           playersSet.add(p.config.jugadores);
           timeSet.add(p.config.tiempo);
           questionsSet.add(p.config.cuentas);
+          roundsSet.add(p.config.rondas || 10); // por si partidas antiguas no tienen rondas
         });
-        // Llenar selects
         fillSelect(filterPlayers, playersSet);
         fillSelect(filterTime, timeSet);
         fillSelect(filterQuestions, questionsSet);
+        fillSelect(filterRounds, roundsSet);
       }
 
       function fillSelect(select, set) {
@@ -1131,16 +1279,17 @@
         const filterJ = filterPlayers.value;
         const filterT = filterTime.value;
         const filterQ = filterQuestions.value;
+        const filterR = filterRounds.value;
 
-        // Filtrar partidas
         let filtered = historial.filter(partida => {
           if (filterJ !== 'all' && partida.config.jugadores !== Number(filterJ)) return false;
           if (filterT !== 'all' && partida.config.tiempo !== Number(filterT)) return false;
           if (filterQ !== 'all' && partida.config.cuentas !== Number(filterQ)) return false;
+          const rondas = partida.config.rondas || 10;
+          if (filterR !== 'all' && rondas !== Number(filterR)) return false;
           return true;
         });
 
-        // Extraer todos los resultados individuales con su contexto
         let allResults = [];
         filtered.forEach(partida => {
           partida.resultados.forEach(res => {
@@ -1153,10 +1302,8 @@
           });
         });
 
-        // Ordenar por puntaje descendente
         allResults.sort((a, b) => b.puntaje - a.puntaje);
 
-        // Renderizar tabla
         let html = '';
         if (allResults.length === 0) {
           html = `<div class="empty-top">No hay partidas guardadas con estos filtros.</div>`;
@@ -1171,7 +1318,7 @@
             </tr></thead><tbody>`;
           allResults.forEach((item, index) => {
             const posClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : '';
-            const configStr = `${item.config.jugadores}J · ${item.config.tiempo}s · ${item.config.cuentas}cuentas`;
+            const configStr = `${item.config.jugadores}J · ${item.config.tiempo}s · ${item.config.cuentas}cuentas · ${item.config.rondas || 10} rondas`;
             html += `<tr>
               <td class="pos ${posClass}">${index + 1}</td>
               <td>${item.nombre}</td>
@@ -1187,6 +1334,7 @@
 
       // ----- EVENTOS -----
       btnStart.addEventListener('click', initGame);
+      btnConfirmNames.addEventListener('click', confirmNames);
 
       btnSubmit.addEventListener('click', handleSubmit);
 
@@ -1203,17 +1351,23 @@
 
       btnShowTop.addEventListener('click', openTopModal);
       btnCloseTop.addEventListener('click', closeTopModal);
-      // Cerrar modal al hacer clic fuera del contenido
       topModal.addEventListener('click', (e) => {
         if (e.target === topModal) closeTopModal();
       });
 
-      // Filtros cambian la tabla
       filterPlayers.addEventListener('change', renderTopTable);
       filterTime.addEventListener('change', renderTopTable);
       filterQuestions.addEventListener('change', renderTopTable);
+      filterRounds.addEventListener('change', renderTopTable);
 
-      // Inicializar estado
+      // Al cambiar el número de jugadores, si el panel de nombres está abierto, actualizar inputs
+      numPlayersInput.addEventListener('change', () => {
+        if (namesPanel.classList.contains('open')) {
+          showNamesPanel();
+        }
+      });
+
+      // Inicializar
       window.addEventListener('load', () => {
         setMsg('Configura y presiona Iniciar', true);
         renderScores(-1);
@@ -1228,8 +1382,8 @@
         numPlayersInput.disabled = false;
         turnTimeInput.disabled = false;
         numQuestionsInput.disabled = false;
+        numRoundsInput.disabled = false;
         btnStart.disabled = false;
-        // Precargar opciones de filtros (vacías)
         populateFilterOptions();
       });
 
